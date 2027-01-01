@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        WME UR-MP tracking
-// @version     3.9.39
+// @version     3.9.40
 // @description Track UR and MP in the Waze Map Editor
 // @namespace   https://greasyfork.org/en/scripts/368141-wme-ur-mp-tracking
 // @include     /^https:\/\/(www|beta)\.waze\.com\/(?!user\/)(.{2,6}\/)?editor\/?.*$/
@@ -196,7 +196,7 @@ function WMEURMPT_Injected () {
   const NL = "\n"
   const WMEURMPT = {}
   WMEURMPT.isDebug = false
-  WMEURMPT.urmpt_version = '3.9.39'
+  WMEURMPT.urmpt_version = '3.9.40'
   WMEURMPT.URList = []
   WMEURMPT.URBlacklist = []
   WMEURMPT.URMap = {}
@@ -593,9 +593,6 @@ function WMEURMPT_Injected () {
     WMEURMPT.wazeController = W.controller
     WMEURMPT.wazePC = W.problemsController
     WMEURMPT.wazeUS = W.userscripts
-    WMEURMPT.wazeConfigApiBase = W.Config.api_base
-    WMEURMPT.wazeConfigApiFeatures = W.Config.paths.features
-    WMEURMPT.wazeConfigApiUpdateRequestSessions = W.Config.paths.updateRequestSessions
     WMEURMPT.initializeElements()
   }
 
@@ -962,7 +959,7 @@ function WMEURMPT_Injected () {
       }
     }
     if (ids.length !== 0) {
-      const url = 'https://' + document.location.host + WMEURMPT.wazeConfigApiUpdateRequestSessions + '?ids=' + ids.join(',')
+      const url = 'https://' + document.location.host + W.Config.paths.updateRequestSessions + '?ids=' + ids.join(',')
       if (XMLHttpRequest) {
         xhr3Object = new XMLHttpRequest()
       } else if (ActiveXObject) {
@@ -6464,7 +6461,7 @@ function WMEURMPT_Injected () {
   }
 
   WMEURMPT.getMPs = function (bounds, filter) {
-    const url = 'https://' + document.location.host + WMEURMPT.wazeConfigApiFeatures + '?language=en' + (WMEURMPT.scanUR ? '&mapUpdateRequestFilter=3%2C0' : '') + (WMEURMPT.scanMP ? '&problemFilter=3%2C3' : '') + '&mapComments=' + (WMEURMPT.scanMC ? 'true' : 'false') + (WMEURMPT.scanPUR ? '&venueLevel=4&venueFilter=1%2C1%2C1%2C0' : '') + '&editableAreas=true&bbox=' + bounds[0] + '%2C' + bounds[1] + '%2C' + bounds[2] + '%2C' + bounds[3]
+    const url = 'https://' + document.location.host + W.Config.paths.features + '?language=en' + (WMEURMPT.scanUR ? '&mapUpdateRequestFilter=3%2C0' : '') + (WMEURMPT.scanMP ? '&problemFilter=3%2C3' : '') + '&mapComments=' + (WMEURMPT.scanMC ? 'true' : 'false') + (WMEURMPT.scanPUR ? '&venueLevel=4&venueFilter=1%2C1%2C1%2C0' : '') + '&editableAreas=true&bbox=' + bounds[0] + '%2C' + bounds[1] + '%2C' + bounds[2] + '%2C' + bounds[3]
     let xhr3Object = null
     if (XMLHttpRequest) {
       xhr3Object = new XMLHttpRequest()
@@ -6612,7 +6609,7 @@ function WMEURMPT_Injected () {
         urIds = MPs.mapUpdateRequests.objects.map(obj => obj.id)
       }
       if (urIds.length !== 0) {
-        const url = 'https://' + document.location.host + WMEURMPT.wazeConfigApiUpdateRequestSessions + '?ids=' + urIds.join(',')
+        const url = 'https://' + document.location.host + W.Config.paths.updateRequestSessions + '?ids=' + urIds.join(',')
         if (XMLHttpRequest) {
           xhr3Object = new XMLHttpRequest()
         } else if (ActiveXObject) {
@@ -6695,7 +6692,7 @@ function WMEURMPT_Injected () {
     }
 
     let PURs = null
-    xhr3Object.open('POST', 'https://' + document.location.host + '/Descartes/app/v1/Issues/Search/List', false)
+    xhr3Object.open('POST', 'https://' + document.location.host + W.Config.paths.issueTrackerSearchList, false)
     xhr3Object.withCredentials = true
     xhr3Object.setRequestHeader('content-type', 'application/json; charset=utf-8')
     const csrfToken = document.cookie.split('; ').find(c => c.startsWith('_csrf_token=')) ?.split('=')[1]
