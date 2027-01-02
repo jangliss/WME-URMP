@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        WME UR-MP tracking
-// @version     3.9.40
+// @version     3.9.41
 // @description Track UR and MP in the Waze Map Editor
 // @namespace   https://greasyfork.org/en/scripts/368141-wme-ur-mp-tracking
 // @include     /^https:\/\/(www|beta)\.waze\.com\/(?!user\/)(.{2,6}\/)?editor\/?.*$/
@@ -196,7 +196,7 @@ function WMEURMPT_Injected () {
   const NL = "\n"
   const WMEURMPT = {}
   WMEURMPT.isDebug = false
-  WMEURMPT.urmpt_version = '3.9.40'
+  WMEURMPT.urmpt_version = '3.9.41'
   WMEURMPT.URList = []
   WMEURMPT.URBlacklist = []
   WMEURMPT.URMap = {}
@@ -6302,7 +6302,7 @@ function WMEURMPT_Injected () {
     WMEURMPT.updateIHMFromMCList()
   }
 
-  WMEURMPT.setupFollowAndSendListner = function () {
+  WMEURMPT.setupFollowAndSendListner = function (retry = 10) {
     let sendPatched = false
     const btnFollow = document.getElementsByName('follow')[0]
     if (btnFollow != null) {
@@ -6311,22 +6311,24 @@ function WMEURMPT_Injected () {
         btnFollow.urt_listener = true
       }
     }
-    const commentForm = WMEURMPT.getElementsByClassName('new-comment-form')[0]
-    const btnsSend = WMEURMPT.getElementsByClassName('send-button', commentForm)
-    if (btnsSend.length === 1) {
-      const btnSend = btnsSend[0]
-      if (typeof btnSend.urt_listener === 'undefined') {
-        btnSend.addEventListener('click', function () {
-          window.setTimeout(WMEURMPT.conversationSent, 400)
-        }, false)
-        btnSend.urt_listener = true
-        sendPatched = true
-      } else {
-        sendPatched = true
+    const commentForm = document.querySelectorAll('[class^=newCommentForm]')
+    if (commentForm.length > 0) {
+      const btnsSend = commentForm[0].querySelectorAll('[class^=sendButton]')
+      if (btnsSend.length === 1) {
+        const btnSend = btnsSend[0]
+        if (typeof btnSend.urt_listener === 'undefined') {
+          btnSend.addEventListener('click', function () {
+            window.setTimeout(WMEURMPT.conversationSent, 400)
+          }, false)
+          btnSend.urt_listener = true
+          sendPatched = true
+        } else {
+          sendPatched = true
+        }
       }
     }
-    if (!sendPatched) {
-      window.setTimeout(WMEURMPT.setupFollowAndSendListner, 200)
+    if (!sendPatched && retry > 0) {
+      window.setTimeout(WMEURMPT.setupFollowAndSendListner, 200, retry-1)
     }
   }
 
